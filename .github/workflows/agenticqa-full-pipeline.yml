@@ -41,7 +41,7 @@ jobs:
 
   lint:
     needs: [pipeline-rescue]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     name: "Code Linting"
     steps:
@@ -57,7 +57,7 @@ jobs:
   linting-fix:
     needs: [lint]
     if: always() && needs.lint.result != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     name: "SRE Agent: Auto-Fix"
     permissions:
@@ -111,7 +111,7 @@ jobs:
   schema-check:
     needs: [linting-fix]
     if: always() && needs.linting-fix.result != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
       postgres:
@@ -146,7 +146,7 @@ jobs:
   phase-1-testing:
     needs: [linting-fix, schema-check]
     if: always() && needs.linting-fix.result != 'cancelled' && needs.schema-check.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     name: "Phase 1: Tests (shard ${{ matrix.shard }}/${{ strategy.job-total }})"
     strategy:
@@ -256,7 +256,7 @@ jobs:
   phase-1-compliance:
     needs: [linting-fix]
     if: always() && needs.linting-fix.result != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     name: "Phase 1: Security & Accessibility"
     # Already calls agenticqa-core CLI directly - don't re-wrap.
@@ -283,7 +283,7 @@ jobs:
   load-baseline:
     needs: [linting-fix]
     if: always() && needs.linting-fix.result != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     name: "Phase 1: Load Baseline"
     env:
@@ -347,7 +347,7 @@ jobs:
   shadow-verification:
     needs: [linting-fix]
     if: always() && needs.linting-fix.result != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     name: "Phase 1: Shadow Mode Verification"
     steps:
@@ -462,7 +462,7 @@ jobs:
   sre-agent:
     needs: [fullstack-agent]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     name: "Phase 3: SRE Agent"
     # Stays inline: production-readiness checks here are Next.js/npm-specific
@@ -506,7 +506,7 @@ jobs:
   pipeline-health:
     needs: [sre-agent]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     name: "Pipeline Health Verification"
     steps:

@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   nightly-shadow:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     name: Nightly Shadow Test Full Cycle
     timeout-minutes: 30
 
