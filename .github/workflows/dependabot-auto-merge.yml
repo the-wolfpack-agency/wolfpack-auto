@@ -3,14 +3,14 @@ name: Dependabot auto-merge
 # Auto-merges green patch/minor Dependabot PRs.
 # Major version bumps ALWAYS require manual review (filtered out below).
 #
-# Why pull_request_target: lets us merge from forks Dependabot pushes from
-# the bot account, with secrets available. We never check out PR code here
-# (only inspect metadata + call gh CLI), so this is safe.
-#
-# audit-safe: G1 reason="dependabot-auto-merge does not actions/checkout the PR head; only metadata + gh-cli merge"
+# Trigger: pull_request (GitHub's documented pattern for Dependabot auto-merge).
+# Dependabot opens its PRs from branches in this repo, and the job's permissions
+# below grant the write access it needs. pull_request_target is not used: GitHub
+# blocks it by default on public repositories because it runs with secrets on
+# PR events. We never check out PR code here (only metadata + gh CLI).
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 # Least-privilege at the top level; the merge job is scoped below.
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   dependabot-auto-merge:
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: write        # enable auto-merge of the PR
