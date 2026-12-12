@@ -23,5 +23,5 @@ jobs:
     with:
       repo: ${{ github.repository }}
       branch: ${{ github.ref_name }}
-      apply: 'false'
+      apply: false
     secrets: inherit
