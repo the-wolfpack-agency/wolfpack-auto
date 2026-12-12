@@ -53,7 +53,7 @@ permissions:
 jobs:
   canary:
     name: Production Canary
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Only run on successful deployments (or manual/scheduled triggers)
     # Production only. Vercel fires deployment_status for previews as well, and
     # running the canary against a preview both wastes minutes and verifies the
