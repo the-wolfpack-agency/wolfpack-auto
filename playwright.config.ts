@@ -6,6 +6,19 @@ import { defineConfig, devices } from "@playwright/test";
  * Starts the Next.js dev server automatically, runs tests in three
  * browser engines, and captures screenshots on failure for debugging.
  */
+/* Claude Code command sandbox only (SANDBOX_RUNTIME=1). Chromium there runs as a
+   single process, which holds one browser context, so tests reuse a context
+   (which needs video off); remote hosts go through the sandbox proxy and local
+   servers bypass it. Empty elsewhere, so CI and normal local runs are unchanged. */
+if (process.env.SANDBOX_RUNTIME === "1") process.env.PW_TEST_REUSE_CONTEXT = "1";
+const SANDBOX_USE = process.env.SANDBOX_RUNTIME === "1"
+  ? {
+      launchOptions: { args: ["--single-process", "--no-zygote", "--disable-gpu"] },
+      video: "off" as const,
+      ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1,[::1]" } } : {}),
+    }
+  : {};
+
 export default defineConfig({
   testDir: "./tests",
   // Only run e2e, pages, and top-level specs by default.
@@ -39,6 +52,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
     // Disable video locally — saves CPU and prevents hangs on cleanup
     video: process.env.CI ? "retain-on-failure" : "off",
+    ...SANDBOX_USE,
   },
 
   projects: [
